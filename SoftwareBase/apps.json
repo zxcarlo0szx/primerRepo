@@ -1,0 +1,82 @@
+{
+  "Version": "1",
+  "CarpetaInstaladores": "\\\\servidor\\Software$",
+  "CarpetaLogs": "\\\\servidor\\Logs$",
+  "Reintentos": 1,
+  "ReiniciarSiHaceFalta": true,
+  "Aplicaciones": [
+    {
+      "Nombre": "Google Chrome",
+      "Instalar": true,
+      "Metodo": "winget",
+      "Id": "Google.Chrome",
+      "Deteccion": { "Tipo": "Registro", "Valor": "Google Chrome" }
+    },
+    {
+      "Nombre": "Adobe Acrobat Reader",
+      "Instalar": true,
+      "Metodo": "winget",
+      "Id": "Adobe.Acrobat.Reader.64-bit",
+      "Deteccion": { "Tipo": "Registro", "Valor": "Adobe Acrobat*" }
+    },
+    {
+      "Nombre": "Microsoft 365 Apps (Office)",
+      "Instalar": true,
+      "Metodo": "exe",
+      "Archivo": "Office\\setup.exe",
+      "Argumentos": "/configure \"{Carpeta}\\Office\\configuracion-office.xml\"",
+      "TiempoMaximoMin": 90,
+      "Deteccion": { "Tipo": "Registro", "Valor": "Microsoft 365*" },
+      "Nota": "Office Deployment Tool. El idioma y las apps se eligen en configuracion-office.xml."
+    },
+    {
+      "Nombre": "Microsoft Teams (nuevo)",
+      "Instalar": true,
+      "Metodo": "exe",
+      "Archivo": "Teams\\teamsbootstrapper.exe",
+      "Argumentos": "-p",
+      "TiempoMaximoMin": 20,
+      "Deteccion": { "Tipo": "Appx", "Valor": "MSTeams" },
+      "Nota": "Instala Teams para todos los usuarios del equipo."
+    },
+    {
+      "Nombre": "Zoom Workplace",
+      "Instalar": true,
+      "Metodo": "winget",
+      "Id": "Zoom.Zoom",
+      "Deteccion": { "Tipo": "Registro", "Valor": "Zoom*" }
+    },
+    {
+      "Nombre": "7-Zip",
+      "Instalar": true,
+      "Metodo": "winget",
+      "Id": "7zip.7zip",
+      "Deteccion": { "Tipo": "Registro", "Valor": "7-Zip*" }
+    },
+    {
+      "Nombre": "SAP Business One (cliente)",
+      "Instalar": false,
+      "Metodo": "exe",
+      "Archivo": "SAP\\Client\\setup.exe",
+      "Argumentos": "/S /z\"C:\\Program Files\\SAP\\SAP Business One\"",
+      "TiempoMaximoMin": 45,
+      "SoloEquipos": [ "PC-CONT-*", "PC-VENT-*" ],
+      "Deteccion": { "Tipo": "Registro", "Valor": "SAP Business One Client*" },
+      "Nota": "Activar después de probar los argumentos con su versión de SAP B1 en un equipo piloto."
+    },
+    {
+      "Nombre": "Power BI Desktop",
+      "Instalar": false,
+      "Metodo": "winget",
+      "Id": "Microsoft.PowerBI",
+      "Deteccion": { "Tipo": "Registro", "Valor": "Microsoft PowerBI Desktop*" }
+    },
+    {
+      "Nombre": "Python 3.13",
+      "Instalar": false,
+      "Metodo": "winget",
+      "Id": "Python.Python.3.13",
+      "Deteccion": { "Tipo": "Registro", "Valor": "Python 3.13*" }
+    }
+  ]
+}

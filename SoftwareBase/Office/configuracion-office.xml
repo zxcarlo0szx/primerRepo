@@ -1,0 +1,20 @@
+<!--
+  Configuración de Microsoft 365 Apps para la Office Deployment Tool (setup.exe).
+  Sirve para Business Standard y Business Premium (mismo producto: O365BusinessRetail).
+  Sin SourcePath, los archivos se descargan de internet desde Microsoft al instalar.
+-->
+<Configuration>
+  <Add OfficeClientEdition="64" Channel="Current">
+    <Product ID="O365BusinessRetail">
+      <Language ID="es-es" />
+      <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="Lync" />
+      <ExcludeApp ID="Teams" />
+    </Product>
+  </Add>
+  <Property Name="SharedComputerLicensing" Value="0" />
+  <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
+  <Updates Enabled="TRUE" />
+  <RemoveMSI />
+  <Display Level="None" AcceptEULA="TRUE" />
+</Configuration>
