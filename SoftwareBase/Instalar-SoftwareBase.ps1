@@ -81,6 +81,15 @@ function Expand-Ruta {
     return [Environment]::ExpandEnvironmentVariables($t)
 }
 
+function Resolve-Instalador {
+    # "Archivo" puede ser relativo a CarpetaInstaladores (Office\setup.exe)
+    # o una ruta completa a otro servidor (\\192.168.10.15\b1_shr\...\setup.exe).
+    param([string]$Archivo)
+    $a = Expand-Ruta $Archivo
+    if ([System.IO.Path]::IsPathRooted($a)) { return $a }
+    return (Join-Path $script:CarpetaInstaladores $a)
+}
+
 function Test-AplicaAlEquipo {
     param($App)
     $patrones = @(Get-Valor $App 'SoloEquipos' @())
@@ -174,14 +183,14 @@ function Install-App {
             return Invoke-Proceso -Archivo $script:Winget -Argumentos $a -TiempoMaximoMin $tiempo -Directorio (Split-Path $script:Winget)
         }
         'msi' {
-            $ruta = Join-Path $script:CarpetaInstaladores $App.Archivo
+            $ruta = Resolve-Instalador $App.Archivo
             if (-not (Test-Path -LiteralPath $ruta)) { Write-Log "No se encontró el instalador: $ruta" 'ERROR'; return -997 }
             $logMsi = Join-Path $CarpetaLog "$nombreSeguro-msi.log"
             $a = "/i `"$ruta`" /qn /norestart $extra /L*v `"$logMsi`""
             return Invoke-Proceso -Archivo "$env:SystemRoot\System32\msiexec.exe" -Argumentos $a -TiempoMaximoMin $tiempo
         }
         'exe' {
-            $ruta = Join-Path $script:CarpetaInstaladores $App.Archivo
+            $ruta = Resolve-Instalador $App.Archivo
             if (-not (Test-Path -LiteralPath $ruta)) { Write-Log "No se encontró el instalador: $ruta" 'ERROR'; return -997 }
             return Invoke-Proceso -Archivo $ruta -Argumentos $extra -TiempoMaximoMin $tiempo -Directorio (Split-Path $ruta)
         }
