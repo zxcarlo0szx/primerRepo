@@ -10,6 +10,22 @@ Contenido de esta carpeta:
 | `apps.json` | **La lista de programas.** Aquí se elige qué se instala. |
 | `Office/configuracion-office.xml` | Idioma, arquitectura y apps de Microsoft 365. |
 | `GUIA.md` | Esta guía. |
+| `Configurar-Servidor.ps1` | Prepara el servidor de una vez: carpetas, permisos, OU y GPO. |
+
+---
+
+## Atajo: preparar el servidor con un solo script
+
+Los pasos 1, 4 y 5 los hace `Configurar-Servidor.ps1`. Copie la carpeta `SoftwareBase` completa al servidor `pe-srv-dom4` (por ejemplo a `C:\Temp\SoftwareBase`) y, en PowerShell como administrador del dominio:
+
+```powershell
+# 1) Ver qué haría, sin cambiar nada
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\SoftwareBase\Configurar-Servidor.ps1 -Simular
+# 2) Aplicarlo
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Temp\SoftwareBase\Configurar-Servidor.ps1
+```
+
+Antes de redirigir los equipos nuevos a la OU (`redircmp`), el script pide confirmación. Puede ejecutarlo varias veces: lo que ya está hecho lo salta. Las secciones siguientes explican cada paso por si prefiere hacerlo a mano.
 
 ---
 
