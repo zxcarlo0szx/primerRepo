@@ -15,45 +15,47 @@ Contenido de esta carpeta:
 
 ## 1. Preparar las carpetas en el servidor
 
-Cree dos carpetas compartidas. El `$` al final las oculta de la red.
+Todo va dentro de la carpeta compartida que ya existe. Solo hay que crear las subcarpetas `_Script`, `_Logs`, `Office` y `Teams`. SAP Business One se instala desde su propio servidor.
 
 ```
-\\servidor\Software$            (instaladores + script)
+\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION
    _Script\
       Instalar-SoftwareBase.ps1
       apps.json
+   _Logs\                       (un .log por equipo + resumen.csv)
    Office\
       setup.exe                 (Office Deployment Tool)
       configuracion-office.xml
    Teams\
       teamsbootstrapper.exe
-   SAP\
-      Client\setup.exe          (instalador del cliente SAP Business One)
 
-\\servidor\Logs$                (un .log por equipo + resumen.csv)
+\\pe-sap-prd\B1_SHR             (cliente de SAP Business One, sin mover)
 ```
 
 **Permisos.** El script corre como la cuenta del equipo, no como un usuario. Por eso los permisos se dan al grupo **Equipos del dominio** (*Domain Computers*):
 
-| Carpeta | Permiso de recurso compartido | Permiso NTFS |
+| Dónde | Pestaña Compartir | Pestaña Seguridad (NTFS) |
 |---|---|---|
-| `Software$` | Lectura | Lectura y ejecución |
-| `Logs$` | Cambiar | Modificar |
+| `\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION` | Cambiar | Lectura y ejecución |
+| Subcarpeta `_Logs` | (hereda del recurso) | Modificar |
+| `\\pe-sap-prd\B1_SHR` | Lectura | Lectura y ejecución |
 
-Deje "Administradores del dominio" con Control total en las dos.
+El recurso compartido necesita "Cambiar" solo para que los equipos puedan escribir en `_Logs`. NTFS sigue dejando el resto en solo lectura. Deje "Administradores del dominio" con Control total.
+
+Use siempre las rutas con el nombre del servidor, nunca una letra de unidad mapeada ni la IP: al arrancar, el equipo no tiene unidades mapeadas.
 
 **Instaladores que hay que descargar:**
 
 - **Office:** descargue la *Office Deployment Tool* desde el Centro de descargas de Microsoft. Ejecútela, extraiga `setup.exe` en `Office\` y copie ahí `configuracion-office.xml`.
 - **Teams (nuevo):** descargue `teamsbootstrapper.exe` desde la página de Microsoft *"Bulk deploy the new Microsoft Teams desktop client"* y cópielo en `Teams\`.
-- **SAP Business One:** copie la carpeta del cliente desde el medio de instalación de su versión a `SAP\Client\`.
+- **SAP Business One:** no se copia. Se instala desde `\\pe-sap-prd\B1_SHR`; confirme en `apps.json` la ruta exacta del `setup.exe` del cliente.
 - Chrome, Adobe Reader, Zoom, 7-Zip, Power BI y Python **no necesitan instalador**: los descarga WinGet de internet.
 
 ---
 
 ## 2. Elegir los programas (`apps.json`)
 
-Abra `\\servidor\Software$\_Script\apps.json` con el Bloc de notas o con VS Code. Cada programa es un bloque así:
+Abra `\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Script\apps.json` con el Bloc de notas o con VS Code. Cada programa es un bloque así:
 
 ```json
 {
@@ -99,7 +101,7 @@ Con eso, SAP se instala solo en los equipos de Contabilidad y Ventas. Por eso es
 
 ### Agregar un programa con instalador propio (MSI o EXE)
 
-Copie el instalador a `Software$` y agregue un bloque:
+Copie el instalador a `INSTALADORES DE INICIO DE SESION` y agregue un bloque:
 
 ```json
 {
@@ -115,7 +117,7 @@ Copie el instalador a `Software$` y agregue un bloque:
 - Con `"Metodo": "msi"` el script ya agrega `/qn /norestart`, que es la instalación silenciosa.
 - Con `"Metodo": "exe"` hay que poner en `Argumentos` los parámetros silenciosos del fabricante. Suelen ser `/S`, `/silent`, `/quiet` o `/verysilent`.
 - En las rutas de JSON la barra invertida se escribe doble: `\\`.
-- `{Carpeta}` dentro de `Argumentos` se reemplaza por la ruta de `Software$`.
+- `{Carpeta}` dentro de `Argumentos` se reemplaza por la ruta de `INSTALADORES DE INICIO DE SESION`.
 
 ### El campo Deteccion
 
@@ -153,7 +155,7 @@ Los equipos que ya terminaron solo vuelven a revisar la lista cuando cambia la v
 Antes de guardar, verifique que el JSON sea válido. En PowerShell:
 
 ```powershell
-Get-Content \\servidor\Software$\_Script\apps.json -Raw | ConvertFrom-Json | Out-Null
+Get-Content "\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Script\apps.json" -Raw | ConvertFrom-Json | Out-Null
 ```
 
 Si no muestra ningún error, el archivo está bien.
@@ -165,13 +167,13 @@ Si no muestra ningún error, el archivo está bien.
 1. Una un equipo de prueba al dominio.
 2. Abra PowerShell **como administrador** y simule primero. No instala nada; solo dice qué haría:
    ```powershell
-   powershell.exe -NoProfile -ExecutionPolicy Bypass -File \\servidor\Software$\_Script\Instalar-SoftwareBase.ps1 -Simular
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Script\Instalar-SoftwareBase.ps1" -Simular
    ```
 3. Para probarlo de verdad **como SYSTEM**, igual que lo hará la GPO, use PsExec de Sysinternals:
    ```
-   psexec -s -i powershell.exe -NoProfile -ExecutionPolicy Bypass -File \\servidor\Software$\_Script\Instalar-SoftwareBase.ps1 -Forzar
+   psexec -s -i powershell.exe -NoProfile -ExecutionPolicy Bypass -File "\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Script\Instalar-SoftwareBase.ps1" -Forzar
    ```
-4. Revise `C:\ProgramData\SoftwareBase\Logs\` y `\\servidor\Logs$\NOMBRE-EQUIPO.log`.
+4. Revise `C:\ProgramData\SoftwareBase\Logs\` y `\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Logs\NOMBRE-EQUIPO.log`.
 
 ---
 
@@ -200,7 +202,7 @@ En **Administración de directivas de grupo**: clic derecho en la OU `Equipos-Nu
   ```
 - Parámetros:
   ```
-  -NoProfile -ExecutionPolicy Bypass -File "\\servidor\Software$\_Script\Instalar-SoftwareBase.ps1"
+  -NoProfile -ExecutionPolicy Bypass -File "\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Script\Instalar-SoftwareBase.ps1"
   ```
 
 Se usa la pestaña *Scripts* con `powershell.exe` en lugar de la pestaña *Scripts de PowerShell* porque así se controla la directiva de ejecución.
@@ -227,7 +229,7 @@ Si quiere que agregar un programa a la lista llegue también a los equipos que y
 
 1. Encender, renombrar según la nomenclatura (`PC-ÁREA-001`) y unir al dominio.
 2. Reiniciar. Al arrancar se instala todo solo; puede tardar entre 20 y 60 minutos según la red.
-3. Revisar `\\servidor\Logs$\resumen.csv`. Ábralo en Excel; está separado por `;`. La columna **Estado** debe decir `Completado`.
+3. Revisar `\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Logs\resumen.csv`. Ábralo en Excel; está separado por `;`. La columna **Estado** debe decir `Completado`.
 4. Mover el equipo a la OU final de su área y entregarlo.
 
 ---
@@ -236,8 +238,8 @@ Si quiere que agregar un programa a la lista llegue también a los equipos que y
 
 **Dónde ver qué pasó:**
 
-- `\\servidor\Logs$\resumen.csv`: una fila por ejecución de cada equipo.
-- `\\servidor\Logs$\NOMBRE-EQUIPO.log`: detalle de la última ejecución.
+- `\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Logs\resumen.csv`: una fila por ejecución de cada equipo.
+- `\\pe-srv-dom4\INSTALADORES DE INICIO DE SESION\_Logs\NOMBRE-EQUIPO.log`: detalle de la última ejecución.
 - En el equipo, `C:\ProgramData\SoftwareBase\Logs\`: todos los logs, más los `*-msi.log` de cada MSI.
 - Registro del equipo, `HKLM\SOFTWARE\SoftwareBase`: `Estado`, `Version`, `Fecha` y `Errores`.
 
@@ -245,7 +247,7 @@ Si quiere que agregar un programa a la lista llegue también a los equipos que y
 
 | Síntoma en el log | Causa probable | Qué hacer |
 |---|---|---|
-| `No hay acceso a \\servidor\Software$` | Permisos o red | Dar Lectura a *Equipos del dominio*; revisar la directiva de esperar a la red. |
+| `No hay acceso a \\pe-srv-dom4\INSTALADORES DE INICIO DE SESION` | Permisos o red | Dar Lectura a *Equipos del dominio*; revisar la directiva de esperar a la red. |
 | `WinGet no está disponible` | Windows recién instalado sin *Instalador de aplicación* actualizado | Actualizar *App Installer* desde Microsoft Store o con Windows Update y reintentar; o pasar esa app a `msi` o `exe`. |
 | `terminó con código X` | El instalador falló | Buscar el código; en MSI, revisar el `*-msi.log`. |
 | `no se detecta instalada` | El campo `Deteccion` no coincide | Corregir `Valor` con el nombre exacto del registro (ver sección 2). |

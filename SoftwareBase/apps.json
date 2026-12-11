@@ -1,7 +1,7 @@
 {
   "Version": "1",
-  "CarpetaInstaladores": "\\\\servidor\\Software$",
-  "CarpetaLogs": "\\\\servidor\\Logs$",
+  "CarpetaInstaladores": "\\\\pe-srv-dom4\\INSTALADORES DE INICIO DE SESION",
+  "CarpetaLogs": "\\\\pe-srv-dom4\\INSTALADORES DE INICIO DE SESION\\_Logs",
   "Reintentos": 1,
   "ReiniciarSiHaceFalta": true,
   "Aplicaciones": [
@@ -75,7 +75,7 @@
       "Nombre": "SAP Business One (cliente)",
       "Instalar": false,
       "Metodo": "exe",
-      "Archivo": "\\\\192.168.10.15\\b1_shr\\Clients\\setup.exe",
+      "Archivo": "\\\\pe-sap-prd\\B1_SHR\\Clients\\setup.exe",
       "Argumentos": "/S /z\"C:\\Program Files\\SAP\\SAP Business One\"",
       "TiempoMaximoMin": 45,
       "SoloEquipos": [
@@ -86,7 +86,7 @@
         "Tipo": "Registro",
         "Valor": "SAP Business One Client*"
       },
-      "Nota": "Ruta completa al recurso de SAP. Confirmar la ruta exacta de setup.exe del cliente y los argumentos silenciosos en un equipo piloto antes de activar."
+      "Nota": "Confirmar la subcarpeta exacta del setup.exe del cliente dentro de B1_SHR y los argumentos silenciosos en un equipo piloto antes de activar."
     },
     {
       "Nombre": "Power BI Desktop",
